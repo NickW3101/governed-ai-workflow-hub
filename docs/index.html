@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Governed AI Workflow Hub: live demo</title>
+<link rel="icon" href="data:,">
 <style>
 :root{--ink:#14202b;--mut:#5b6b78;--bg:#f6f8fa;--card:#fff;--line:#dde3e8;--acc:#0f6fde;--ok:#0b7a43;--bad:#b42318;--warn:#9a6700}
 html{scroll-behavior:smooth}*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
@@ -153,7 +154,7 @@ $("sanIn").value=SAMPLE;san();
 
 function sliders(host,defs,cb){defs.forEach(function(d){var l=document.createElement("label");l.innerHTML="<span>"+d[1]+"</span><output id='"+d[0]+"Out'></output>";var i=document.createElement("input");i.type="range";i.id=d[0];i.min=d[2];i.max=d[3];i.step=d[5]||1;i.value=d[4];i.oninput=cb;$(host).appendChild(l);$(host).appendChild(i);});}
 sliders("scSliders",[["impact","Business impact",1,5,4],["reach","People reached",1,5,4],["data","Data readiness",1,5,3],["effort","Implementation effort (counts against)",1,5,2],["risk","Risk if it goes wrong (counts against)",1,5,2]],score);
-var WHY={"Governance first":"Maximum risk caps the verdict: governance review before any pilot.","Fix the data first":"A pilot on unready data teaches the field to distrust the tool.","Pilot now":"Assign a champion, run a 4-week pilot, report on telemetry.","Queue for next wave":"Worth doing, not first.","Park it":"Log it so the idea is honored, then move on."};
+var WHY={"Governance first":"Maximum risk caps the verdict: governance review before any pilot.","Fix the data first":"A pilot on unready data teaches the field to distrust the tool.","Pilot now":"Assign a champion, run a 4-week pilot, report on telemetry.","Queue for next wave":"Not first. Queue it behind higher-scoring ideas.","Park it":"Log it so the idea is honored, then move on."};
 function score(){var v={};["impact","reach","data","effort","risk"].forEach(function(k){v[k]=+$(k).value;$(k+"Out").textContent=v[k];});var r=Hub.scoreUseCase(v);$("scScore").textContent=r.score+"/100";$("scVerdict").textContent=r.verdict;$("scWhy").textContent=WHY[r.verdict];}
 score();
 sliders("roiSliders",[["users","People using it",5,500,60,5],["hours","Hours saved per person per week",0.5,6,1.5,0.5],["rate","Loaded hourly rate ($)",20,150,45,5],["cost","Annual tool cost ($)",1000,200000,30000,1000]],roiRun);

@@ -126,7 +126,7 @@
     ["dob", /\b(?:DOB|date of birth)[:\s]*\d{1,2}\/\d{1,2}\/\d{2,4}\b/gi, "[DOB]"],
     ["loan_or_account", /\b((?:loan|account|acct)(?:\s+(?:number|no\.?|#))?(?:\s+is)?[:\s#]*)\d{6,}\b/gi, "[LOAN NUMBER]", null, true],
     ["phone", /(?:\+1[ .-]?)?\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b/g, "[PHONE]"],
-    ["street_address", /\b\d{2,6}\s+(?:[A-Z][a-z]+\s){1,3}(?:St|Street|Dr|Drive|Rd|Road|Ave|Avenue|Ln|Lane|Blvd|Ct|Court|Way|Trl|Trail|Pkwy|Cir)\b\.?/g, "[ADDRESS]"]
+    ["street_address", /\b\d{2,6}\s+(?:[A-Z][a-z]+\s){1,3}(?:St|Street|Dr|Drive|Rd|Road|Ave|Avenue|Ln|Lane|Blvd|Ct|Court|Way|Trl|Trail|Pkwy|Cir)\b\.?(?:,?\s+[A-Z][a-z]+(?:\s[A-Z][a-z]+)?,?\s+[A-Z]{2}\s+\d{5}(?:-\d{4})?\b)?/g, "[ADDRESS]"]
   ];
   function sanitize(text, names) {
     var counts = {};
