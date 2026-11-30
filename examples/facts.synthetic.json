@@ -1,0 +1,22 @@
+
+{
+  "subject": "Sam Whitaker (SYNTHETIC candidate, invented for this demo)",
+  "facts": [
+    {"id": "F-01", "text": "Sold 41 homes worth $11.2M in 2019, a career peak year."},
+    {"id": "F-02", "text": "Top 10 division producer in 3 years at a regional homebuilder."},
+    {"id": "F-03", "text": "Mentored 3 new sales staff through field-shadowing cohorts."},
+    {"id": "F-04", "text": "Customer satisfaction of 90% across sales roles."},
+    {"id": "F-05", "text": "Built and run a multi-assistant AI workflow with a shared source-of-truth file and verification rules."},
+    {"id": "F-06", "text": "Built an automated weekly territory dispatch sheet that standardized Monday branch assignments."},
+    {"id": "F-07", "text": "Partnered with developers to rebuild the listing syndication feed."}
+  ],
+  "credentials": ["MBA", "Project Management Professional (PMP)", "Cloud Automation Practitioner"],
+  "never_say": [
+    {"phrase": "agent builder", "fix": "Say 'built and run a multi-assistant AI workflow' (F-05)."},
+    {"phrase": "expert", "fix": "Use the tool level the facts support; never 'expert'."}
+  ],
+  "corrections": [
+    {"id": "C-07", "date": "2024-09-15", "wrong": "89%", "right": "90%"}
+  ]
+}
+

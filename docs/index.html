@@ -1,0 +1,164 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Governed AI Workflow Hub: live demo</title>
+<style>
+:root{--ink:#14202b;--mut:#5b6b78;--bg:#f6f8fa;--card:#fff;--line:#dde3e8;--acc:#0f6fde;--ok:#0b7a43;--bad:#b42318;--warn:#9a6700}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#0d1b2a;color:#fff;padding:40px 20px 32px}header .w{max-width:1080px;margin:auto}
+h1{margin:0 0 8px;font-size:30px}header p{margin:0;color:#c7d3de;max-width:760px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#22384f;color:#cfe1f3;margin:12px 6px 0 0}
+main{max-width:1080px;margin:auto;padding:20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin:18px 0}
+h2{margin:0 0 4px;font-size:21px}.sub{color:var(--mut);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+textarea{width:100%;min-height:210px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:10px}
+button{font:inherit;border:0;border-radius:8px;padding:8px 14px;background:var(--acc);color:#fff;cursor:pointer;margin:8px 8px 0 0}
+button.alt{background:#e8eef4;color:var(--ink)}
+.facts{font-size:13px;margin:0;padding-left:18px}.facts li{margin:2px 0}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.verdict{font-weight:700;font-size:18px;margin:10px 0 6px}.PASS{color:var(--ok)}.FAIL{color:var(--bad)}
+.f{border-left:4px solid var(--line);padding:6px 10px;margin:6px 0;background:#fafbfc;border-radius:4px;font-size:13.5px}
+.f.fail{border-color:var(--bad)}.f.ok{border-color:var(--ok)}.f b{font-weight:600}.f .fix{color:var(--warn)}
+.log{font-size:12.5px;color:var(--mut)}
+.chips span{display:inline-block;background:#eef3f8;border-radius:99px;padding:2px 10px;margin:4px 6px 0 0;font-size:12.5px}
+.out{white-space:pre-wrap;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:120px;font:13px/1.45 ui-monospace,Menlo,monospace;background:#fbfcfd}
+.red{background:#fde8e7;color:var(--bad);border-radius:3px;padding:0 2px}
+label{display:flex;justify-content:space-between;font-size:14px;margin-top:8px}input[type=range]{width:100%}
+.big{font-size:34px;font-weight:700}.note{font-size:12.5px;color:var(--mut);margin-top:14px}
+footer{max-width:1080px;margin:auto;padding:10px 20px 40px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Governed AI Workflow Hub</h1>
+<p>AI output fails quietly: confident claims nobody verified, two assistants working from two "sources of truth," a credential in a log. This page runs the controls that stop that, entirely in your browser. Nothing is sent anywhere.</p>
+<span class="tag">Writer/checker review board</span><span class="tag">Source-of-truth gate</span><span class="tag">PII sanitizer</span><span class="tag">Use-case scorer + ROI</span>
+</div></header>
+<main>
+
+<section id="board">
+<h2>1. Review Board: one model writes, a rival vendor's model checks</h2>
+<p class="sub">The checker verifies every line against one governing facts file. It cites the fact behind each claim or returns the exact fix. Nothing reaches the human before PASS. All data here is synthetic (an invented candidate, "Sam Whitaker").</p>
+<div class="grid">
+ <div>
+  <div class="mono">Writer's draft (edit it)</div>
+  <textarea id="draft"></textarea>
+  <button id="run">Run checker</button><button class="alt" id="loadV1">Load v1 (inflated)</button><button class="alt" id="loadV2">Load v2 (revised)</button>
+  <div class="mono" style="margin-top:14px">Source of truth (facts file)</div>
+  <ul class="facts" id="facts"></ul>
+ </div>
+ <div>
+  <div id="verdict" class="verdict"></div>
+  <div id="findings"></div>
+  <div class="log" id="log"></div>
+ </div>
+</div>
+</section>
+
+<section id="sanitizer">
+<h2>2. PII and NPI sanitizer: redact before text reaches any model</h2>
+<p class="sub">Email, SSN, card numbers (Luhn-checked so loan numbers aren't mislabeled), dates of birth, loan and account numbers, phones, street addresses, plus any names you list. If nothing matches, it still tells you a human has to read it for names.</p>
+<div class="grid">
+ <div><textarea id="sanIn"></textarea>
+  <input id="sanNames" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px" placeholder="Names to redact, comma separated" value="Maria Alvarez, Alvarez">
+  <button id="sanRun">Sanitize</button><button class="alt" id="sanSample">Load sample</button></div>
+ <div><div class="out" id="sanOut"></div><div class="chips" id="sanChips"></div></div>
+</div>
+</section>
+
+<section id="scorer">
+<h2>3. Which AI use case gets piloted first?</h2>
+<p class="sub">Weighted score: impact 30%, reach 20%, data readiness 20%, effort 15% and risk 15% (effort and risk count against). Two hard caps: maximum risk means governance first, and unready data means fix the data first.</p>
+<div class="grid">
+ <div id="scSliders"></div>
+ <div><div class="big" id="scScore"></div><div class="verdict" id="scVerdict"></div><div id="scWhy" class="sub"></div></div>
+</div>
+</section>
+
+<section id="roi">
+<h2>4. Adoption ROI model</h2>
+<p class="sub">Time saved × people × 46 working weeks × loaded hourly rate, against annual tool cost. Every input is an assumption you defend in the room. The defaults are illustrative, not results.</p>
+<div class="grid">
+ <div id="roiSliders"></div>
+ <div><div class="sub">Hours returned per year</div><div class="big" id="roiHours"></div>
+ <div class="sub">Gross value</div><div class="big" id="roiValue"></div><div id="roiNet" class="sub"></div></div>
+</div>
+</section>
+
+<p class="note">Same engine as the Python package: <span class="mono">docs/assets/hub.js</span> is tested against <span class="mono">hub/*.py</span> on the same fixtures (<span class="mono">tests/test_js_parity.py</span>). Synthetic data only.</p>
+</main>
+<footer>governed-ai-workflow-hub · Nick Windham · demo runs locally in the browser</footer>
+<script src="assets/hub.js"></script>
+<script>
+(function(){
+var FACTS = {
+  "subject": "Sam Whitaker (SYNTHETIC candidate, invented for this demo)",
+  "facts": [
+    {"id": "F-01", "text": "Sold 41 homes worth $11.2M in 2019, a career peak year."},
+    {"id": "F-02", "text": "Top 10 division producer in 3 years at a regional homebuilder."},
+    {"id": "F-03", "text": "Mentored 3 new sales staff through field-shadowing cohorts."},
+    {"id": "F-04", "text": "Customer satisfaction of 90% across sales roles."},
+    {"id": "F-05", "text": "Built and run a multi-assistant AI workflow with a shared source-of-truth file and verification rules."},
+    {"id": "F-06", "text": "Built an automated weekly territory dispatch sheet that standardized Monday branch assignments."},
+    {"id": "F-07", "text": "Partnered with developers to rebuild the listing syndication feed."}
+  ],
+  "credentials": ["MBA", "Project Management Professional (PMP)", "Cloud Automation Practitioner"],
+  "never_say": [
+    {"phrase": "agent builder", "fix": "Say 'built and run a multi-assistant AI workflow' (F-05)."},
+    {"phrase": "expert", "fix": "Use the tool level the facts support; never 'expert'."}
+  ],
+  "corrections": [
+    {"id": "C-07", "date": "2024-09-15", "wrong": "89%", "right": "90%"}
+  ]
+};
+var V1 = "# Sam Whitaker (synthetic)\nsam.whitaker@example.com | (555) 010-0142\n\n## Experience\n- Sold 41 homes worth $11.2M in 2019, a career peak year.\n- Top 10 division producer in 3 years at a regional homebuilder.\n- Led the rebuild of the listing syndication feed.\n- Customer satisfaction of 89% across sales roles.\n- Expert agent builder for enterprise AI.\n- Certified Scrum Master.\n", V2 = "# Sam Whitaker (synthetic)\nsam.whitaker@example.com | (555) 010-0142\n\n## Experience\n- Sold 41 homes worth $11.2M in 2019, a career peak year.\n- Top 10 division producer in 3 years at a regional homebuilder.\n- Partnered with developers to rebuild the listing syndication feed.\n- Customer satisfaction of 90% across sales roles.\n- Built and run a multi-assistant AI workflow with a shared source-of-truth file and verification rules.\n- MBA; Project Management Professional (PMP).\n", SAMPLE = "Hi team, following up on the Alvarez file. Buyer Maria Alvarez can be reached at maria.alvarez88@example.com or (555) 555-0142. SSN on the application is 123-45-6789 and the loan number is 8841207391. Card on file for the appraisal: 4111 1111 1111 1111. Property: 1200 Sample Creek Dr, Denton TX 76210. DOB 03/14/1985. Please draft a summary of next steps for the buyers.";
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+FACTS.facts.forEach(function(f){var li=document.createElement("li");li.innerHTML="<b>"+f.id+"</b> "+esc(f.text);$("facts").appendChild(li);});
+var li=document.createElement("li");li.innerHTML="<b>Credentials</b> "+esc(FACTS.credentials.join("; "));$("facts").appendChild(li);
+li=document.createElement("li");li.innerHTML="<b>Never say</b> "+esc(FACTS.never_say.map(function(r){return r.phrase;}).join(", "))+" · <b>Correction</b> "+esc(FACTS.corrections[0].wrong+" → "+FACTS.corrections[0].right);$("facts").appendChild(li);
+var version=0;
+function run(){
+  version++;
+  var r=Hub.checkDocument($("draft").value,FACTS);
+  $("verdict").className="verdict "+r.verdict;
+  var fails=r.findings.filter(function(f){return f.status==="fail";}).length;
+  $("verdict").textContent="Version "+version+": "+r.verdict+" ("+(r.findings.length-fails)+" verified, "+fails+" to fix)";
+  $("findings").innerHTML=r.findings.map(function(f){
+    return f.status==="fail"
+      ? '<div class="f fail"><b>Line '+f.line+' · '+f.rule+'</b> '+esc(f.claim)+'<br>'+esc(f.detail)+'<br><span class="fix">Fix: '+esc(f.fix)+'</span></div>'
+      : '<div class="f ok"><b>Line '+f.line+' · cites '+f.cites.join(", ")+'</b> '+esc(f.claim)+'</div>';
+  }).join("");
+  $("log").textContent = r.verdict==="PASS" ? "Frozen and released to the human. Older versions are retired." : "Release blocked: nothing reaches the human before PASS. Writer revises as a new version.";
+}
+$("run").onclick=run;
+$("loadV1").onclick=function(){$("draft").value=V1;run();};
+$("loadV2").onclick=function(){$("draft").value=V2;run();};
+$("draft").value=V1;run();
+
+function san(){
+  var names=$("sanNames").value.split(",").map(function(s){return s.trim();}).filter(Boolean);
+  var r=Hub.sanitize($("sanIn").value,names);
+  $("sanOut").innerHTML=esc(r.text).replace(/\[(EMAIL|SSN|CARD|PHONE|DOB|LOAN NUMBER|ADDRESS|NAME)\]/g,'<span class="red">$&</span>');
+  var keys=Object.keys(r.counts);
+  $("sanChips").innerHTML=keys.length?keys.map(function(k){return "<span><b>"+r.counts[k]+"×</b> "+k.replace(/_/g," ")+"</span>";}).join(""):"<span>Nothing matched. A human still reads it for names before use.</span>";
+}
+$("sanRun").onclick=san;$("sanSample").onclick=function(){$("sanIn").value=SAMPLE;san();};
+$("sanIn").value=SAMPLE;san();
+
+function sliders(host,defs,cb){defs.forEach(function(d){var l=document.createElement("label");l.innerHTML="<span>"+d[1]+"</span><output id='"+d[0]+"Out'></output>";var i=document.createElement("input");i.type="range";i.id=d[0];i.min=d[2];i.max=d[3];i.step=d[5]||1;i.value=d[4];i.oninput=cb;$(host).appendChild(l);$(host).appendChild(i);});}
+sliders("scSliders",[["impact","Business impact",1,5,4],["reach","People reached",1,5,4],["data","Data readiness",1,5,3],["effort","Implementation effort (counts against)",1,5,2],["risk","Risk if it goes wrong (counts against)",1,5,2]],score);
+var WHY={"Governance first":"Maximum risk caps the verdict: governance review before any pilot.","Fix the data first":"A pilot on unready data teaches the field to distrust the tool.","Pilot now":"Assign a champion, run a 4-week pilot, report on telemetry.","Queue for next wave":"Worth doing, not first.","Park it":"Log it so the idea is honored, then move on."};
+function score(){var v={};["impact","reach","data","effort","risk"].forEach(function(k){v[k]=+$(k).value;$(k+"Out").textContent=v[k];});var r=Hub.scoreUseCase(v);$("scScore").textContent=r.score+"/100";$("scVerdict").textContent=r.verdict;$("scWhy").textContent=WHY[r.verdict];}
+score();
+sliders("roiSliders",[["users","People using it",5,500,60,5],["hours","Hours saved per person per week",0.5,6,1.5,0.5],["rate","Loaded hourly rate ($)",20,150,45,5],["cost","Annual tool cost ($)",1000,200000,30000,1000]],roiRun);
+function roiRun(){var u=+$("users").value,h=+$("hours").value,ra=+$("rate").value,c=+$("cost").value;["users","hours","rate","cost"].forEach(function(k){$(k+"Out").textContent=(+$(k).value).toLocaleString();});var r=Hub.roi(u,h,ra,c);$("roiHours").textContent=Math.round(r.hours_per_year).toLocaleString();$("roiValue").textContent="$"+Math.round(r.value).toLocaleString();$("roiNet").textContent=r.multiple.toFixed(1)+"× gross · $"+Math.round(r.net).toLocaleString()+" net of tool cost";}
+roiRun();
+})();
+</script>
+</body>
+</html>
+

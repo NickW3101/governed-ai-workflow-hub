@@ -1,0 +1,11 @@
+
+[project]
+name = "governed-ai-workflow-hub"
+version = "1.0.0"
+description = "Inspectable governance for multi-assistant AI work: source-of-truth gate, cross-vendor review board, PII sanitizer, credential-safe webhook."
+requires-python = ">=3.9"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+

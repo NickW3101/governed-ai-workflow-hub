@@ -1,0 +1,14 @@
+
+{
+  "tasks": [
+    {"title": "Send thank-you note - Acme Builders [created by Writer]", "completed": true, "notes": "Done Nov 22, sent from Outlook."},
+    {"title": "Book prep call - Northwind Lending [created by Checker]", "completed": false, "notes": ""}
+  ],
+  "calendar": [
+    {"title": "Interview - Contoso Homes [created by Writer]", "start": "2026-12-02T13:00:00-06:00"}
+  ],
+  "sent_mail": [
+    {"to": "recruiter@fabrikam.example.com", "subject": "Survey submitted - Fabrikam", "body": "Survey complete."}
+  ]
+}
+
