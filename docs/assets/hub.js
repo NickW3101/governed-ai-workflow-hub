@@ -124,9 +124,9 @@
     ["ssn", /\b\d{3}-\d{2}-\d{4}\b/g, "[SSN]"],
     ["card", /\b(?:\d[ -]?){12,18}\d\b/g, "[CARD]", luhn],
     ["dob", /\b(?:DOB|date of birth)[:\s]*\d{1,2}\/\d{1,2}\/\d{2,4}\b/gi, "[DOB]"],
-    ["loan_or_account", /\b(?:loan|account|acct)(?:\s+(?:number|no\.?|#))?(?:\s+is)?[:\s#]*\d{6,}\b/gi, "[LOAN NUMBER]"],
+    ["loan_or_account", /\b((?:loan|account|acct)(?:\s+(?:number|no\.?|#))?(?:\s+is)?[:\s#]*)\d{6,}\b/gi, "[LOAN NUMBER]", null, true],
     ["phone", /(?:\+1[ .-]?)?\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b/g, "[PHONE]"],
-    ["street_address", /\b\d{2,6}\s+(?:[A-Z][a-z]+\s){1,3}(?:St|Street|Dr|Drive|Rd|Road|Ave|Avenue|Ln|Lane|Blvd|Ct|Court|Way|Trl|Trail|Pkwy|Cir)\b\.?/g, "[ADDRESS]"]
+    ["street_address", /\b\d{2,6}\s+(?:[A-Z][a-z]+\s){1,3}(?:St|Street|Dr|Drive|Rd|Road|Ave|Avenue|Ln|Lane|Blvd|Ct|Court|Way|Trl|Trail|Pkwy|Cir)\b\.?(?:,?\s+[A-Z][a-z]+(?:\s[A-Z][a-z]+)?,?\s+[A-Z]{2}\s+\d{5}(?:-\d{4})?\b)?/g, "[ADDRESS]"]
   ];
   function sanitize(text, names) {
     var counts = {};
@@ -135,9 +135,9 @@
       text = text.replace(new RegExp("\\b" + esc(n) + "\\b", "gi"), function () { counts.name = (counts.name || 0) + 1; return "[NAME]"; });
     });
     RULES.forEach(function (r) {
-      text = text.replace(r[1], function (m) {
+      text = text.replace(r[1], function (m, g1) {
         if (r[3] && !r[3](m)) return m;
-        counts[r[0]] = (counts[r[0]] || 0) + 1; return r[2];
+        counts[r[0]] = (counts[r[0]] || 0) + 1; return (r[4] ? g1 : "") + r[2];
       });
     });
     return { text: text, counts: counts };
