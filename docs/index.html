@@ -7,10 +7,10 @@
 <title>Governed AI Workflow Hub: live demo</title>
 <style>
 :root{--ink:#14202b;--mut:#5b6b78;--bg:#f6f8fa;--card:#fff;--line:#dde3e8;--acc:#0f6fde;--ok:#0b7a43;--bad:#b42318;--warn:#9a6700}
-*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+html{scroll-behavior:smooth}*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
 header{background:#0d1b2a;color:#fff;padding:40px 20px 32px}header .w{max-width:1080px;margin:auto}
 h1{margin:0 0 8px;font-size:30px}header p{margin:0;color:#c7d3de;max-width:760px}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#22384f;color:#cfe1f3;margin:12px 6px 0 0}
+.tag{text-decoration:none;display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#22384f;color:#cfe1f3;margin:12px 6px 0 0}a.tag:hover{background:#2e4a66;color:#fff}
 main{max-width:1080px;margin:auto;padding:20px}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin:18px 0}
 h2{margin:0 0 4px;font-size:21px}.sub{color:var(--mut);margin:0 0 14px}
@@ -26,16 +26,16 @@ button.alt{background:#e8eef4;color:var(--ink)}
 .chips span{display:inline-block;background:#eef3f8;border-radius:99px;padding:2px 10px;margin:4px 6px 0 0;font-size:12.5px}
 .out{white-space:pre-wrap;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:120px;font:13px/1.45 ui-monospace,Menlo,monospace;background:#fbfcfd}
 .red{background:#fde8e7;color:var(--bad);border-radius:3px;padding:0 2px}
-label{display:flex;justify-content:space-between;font-size:14px;margin-top:8px}input[type=range]{width:100%}
+label{display:flex;justify-content:space-between;font-size:14px;margin-top:8px}input[type=range]{width:100%}input[type=range]:focus{outline:none}input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
 .big{font-size:34px;font-weight:700}.note{font-size:12.5px;color:var(--mut);margin-top:14px}
-footer{max-width:1080px;margin:auto;padding:10px 20px 40px;color:var(--mut);font-size:13px}
+footer{max-width:1080px;margin:auto;padding:10px 20px 40px;color:var(--mut);font-size:13px}footer a{color:var(--acc)}
 </style>
 </head>
 <body>
 <header><div class="w">
 <h1>Governed AI Workflow Hub</h1>
 <p>AI output fails quietly: confident claims nobody verified, two assistants working from two "sources of truth," a credential in a log. This page runs the controls that stop that, entirely in your browser. Nothing is sent anywhere.</p>
-<span class="tag">Writer/checker review board</span><span class="tag">Source-of-truth gate</span><span class="tag">PII sanitizer</span><span class="tag">Use-case scorer + ROI</span>
+<a class="tag" href="#board">Writer/checker review board</a><a class="tag" href="#facts">Source-of-truth gate</a><a class="tag" href="#sanitizer">PII sanitizer</a><a class="tag" href="#scorer">Use-case scorer + ROI</a><a class="tag" href="https://github.com/NickW3101/governed-ai-workflow-hub">View source on GitHub</a>
 </div></header>
 <main>
 
@@ -90,7 +90,7 @@ footer{max-width:1080px;margin:auto;padding:10px 20px 40px;color:var(--mut);font
 
 <p class="note">Same engine as the Python package: <span class="mono">docs/assets/hub.js</span> is tested against <span class="mono">hub/*.py</span> on the same fixtures (<span class="mono">tests/test_js_parity.py</span>). Synthetic data only.</p>
 </main>
-<footer>governed-ai-workflow-hub · Nick Windham · demo runs locally in the browser</footer>
+<footer><a href="https://github.com/NickW3101/governed-ai-workflow-hub">governed-ai-workflow-hub</a> · <a href="https://github.com/NickW3101">Nick Windham</a> · demo runs locally in the browser</footer>
 <script src="assets/hub.js"></script>
 <script>
 (function(){
@@ -120,13 +120,13 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").repl
 FACTS.facts.forEach(function(f){var li=document.createElement("li");li.innerHTML="<b>"+f.id+"</b> "+esc(f.text);$("facts").appendChild(li);});
 var li=document.createElement("li");li.innerHTML="<b>Credentials</b> "+esc(FACTS.credentials.join("; "));$("facts").appendChild(li);
 li=document.createElement("li");li.innerHTML="<b>Never say</b> "+esc(FACTS.never_say.map(function(r){return r.phrase;}).join(", "))+" · <b>Correction</b> "+esc(FACTS.corrections[0].wrong+" → "+FACTS.corrections[0].right);$("facts").appendChild(li);
-var version=0;
+var label="v1 (inflated)",checks=0;
 function run(){
-  version++;
+  checks++;
   var r=Hub.checkDocument($("draft").value,FACTS);
   $("verdict").className="verdict "+r.verdict;
   var fails=r.findings.filter(function(f){return f.status==="fail";}).length;
-  $("verdict").textContent="Version "+version+": "+r.verdict+" ("+(r.findings.length-fails)+" verified, "+fails+" to fix)";
+  $("verdict").textContent="Draft "+label+": "+r.verdict+" ("+(r.findings.length-fails)+" verified, "+fails+" to fix) · check #"+checks;
   $("findings").innerHTML=r.findings.map(function(f){
     return f.status==="fail"
       ? '<div class="f fail"><b>Line '+f.line+' · '+f.rule+'</b> '+esc(f.claim)+'<br>'+esc(f.detail)+'<br><span class="fix">Fix: '+esc(f.fix)+'</span></div>'
@@ -135,8 +135,9 @@ function run(){
   $("log").textContent = r.verdict==="PASS" ? "Frozen and released to the human. Older versions are retired." : "Release blocked: nothing reaches the human before PASS. Writer revises as a new version.";
 }
 $("run").onclick=run;
-$("loadV1").onclick=function(){$("draft").value=V1;run();};
-$("loadV2").onclick=function(){$("draft").value=V2;run();};
+$("loadV1").onclick=function(){$("draft").value=V1;label="v1 (inflated)";run();};
+$("loadV2").onclick=function(){$("draft").value=V2;label="v2 (revised)";run();};
+$("draft").oninput=function(){label="edited";};
 $("draft").value=V1;run();
 
 function san(){
@@ -155,7 +156,8 @@ var WHY={"Governance first":"Maximum risk caps the verdict: governance review be
 function score(){var v={};["impact","reach","data","effort","risk"].forEach(function(k){v[k]=+$(k).value;$(k+"Out").textContent=v[k];});var r=Hub.scoreUseCase(v);$("scScore").textContent=r.score+"/100";$("scVerdict").textContent=r.verdict;$("scWhy").textContent=WHY[r.verdict];}
 score();
 sliders("roiSliders",[["users","People using it",5,500,60,5],["hours","Hours saved per person per week",0.5,6,1.5,0.5],["rate","Loaded hourly rate ($)",20,150,45,5],["cost","Annual tool cost ($)",1000,200000,30000,1000]],roiRun);
-function roiRun(){var u=+$("users").value,h=+$("hours").value,ra=+$("rate").value,c=+$("cost").value;["users","hours","rate","cost"].forEach(function(k){$(k+"Out").textContent=(+$(k).value).toLocaleString();});var r=Hub.roi(u,h,ra,c);$("roiHours").textContent=Math.round(r.hours_per_year).toLocaleString();$("roiValue").textContent="$"+Math.round(r.value).toLocaleString();$("roiNet").textContent=r.multiple.toFixed(1)+"× gross · $"+Math.round(r.net).toLocaleString()+" net of tool cost";}
+function usd(n){n=Math.round(n);return (n<0?"-$":"$")+Math.abs(n).toLocaleString();}
+function roiRun(){var u=+$("users").value,h=+$("hours").value,ra=+$("rate").value,c=+$("cost").value;["users","hours","rate","cost"].forEach(function(k){$(k+"Out").textContent=(+$(k).value).toLocaleString();});var r=Hub.roi(u,h,ra,c);$("roiHours").textContent=Math.round(r.hours_per_year).toLocaleString();$("roiValue").textContent=usd(r.value);$("roiNet").textContent=r.multiple.toFixed(1)+"× gross · "+usd(r.net)+" net of tool cost";}
 roiRun();
 })();
 </script>
