@@ -1,7 +1,7 @@
 
 # Credential-safe webhook
 
-> **Evidence tier:** the production helper (42 lines, standard library) ran daily from November 15, 2026 and depended on a host platform's credential-injection helper that doesn't exist outside it. `hub/webhook.py` is a **portable rebuild of the same design** (November 27, 2026) that runs anywhere and is covered by tests against a local server.
+> **Evidence tier:** the production helper (42 lines, standard library) ran November 15 through November 26, 2026, and depended on a host platform's credential-injection helper that doesn't exist outside it. `hub/webhook.py` is a **portable rebuild of the same design** (November 27, 2026) that runs anywhere and is covered by tests against a local server.
 
 ## Why it exists
 The writer needs to wake the checker the moment a board entry lands, without polling and without a credential ever touching a file, an argument or a log.

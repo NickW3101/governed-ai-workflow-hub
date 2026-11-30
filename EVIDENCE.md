@@ -12,7 +12,7 @@ Every file here is one of four tiers. If something is rebuilt or synthetic, it s
 
 | Path | Tier | Notes |
 |---|---|---|
-| docs/protocols/BOARD_PROTOCOL.md | PRODUCTION RULE | Sanitized summary of the Review Board protocol (ran Nov 15 to 26, 2026) |
+| docs/protocols/BOARD_PROTOCOL.md | PRODUCTION RULE | The original workflow ran November 15 through November 26, 2026, and this repository is the later clean-room rebuild. |
 | docs/protocols/GATE_RULES.md | PRODUCTION RULE | Sanitized summary of the source-of-truth gate |
 | docs/protocols/INCIDENT_DUAL_SOURCE_OF_TRUTH.md | PRODUCTION RULE | Nov 18, 2026 incident and the rule it produced |
 | docs/protocols/COORDINATION_PROTOCOL.md | PRODUCTION RULE | Three-assistant coordination rules, from Nov 22, 2026 |

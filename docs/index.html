@@ -34,6 +34,7 @@ footer{max-width:1080px;margin:auto;padding:10px 20px 40px;color:var(--mut);font
 <body>
 <header><div class="w">
 <h1>Governed AI Workflow Hub</h1>
+<p><b>Sam Whitaker (synthetic)</b> is the invented candidate in this demo. None of the employers, numbers, or credentials below are the author's.</p>
 <p>AI output fails quietly: confident claims nobody verified, two assistants working from two "sources of truth," a credential in a log. This page runs the controls that stop that, entirely in your browser. Nothing is sent anywhere.</p>
 <a class="tag" href="#board">Writer/checker review board</a><a class="tag" href="#facts">Source-of-truth gate</a><a class="tag" href="#sanitizer">PII sanitizer</a><a class="tag" href="#scorer">Use-case scorer + ROI</a><a class="tag" href="https://github.com/NickW3101/governed-ai-workflow-hub">View source on GitHub</a>
 </div></header>
@@ -105,7 +106,7 @@ var FACTS = {
     {"id": "F-06", "text": "Built an automated weekly territory dispatch sheet that standardized Monday branch assignments."},
     {"id": "F-07", "text": "Partnered with developers to rebuild the listing syndication feed."}
   ],
-  "credentials": ["MBA", "Project Management Professional (PMP)", "Cloud Automation Practitioner"],
+  "credentials": ["MBA", "Certificate in Fictional Balloon Traffic Control", "Cloud Automation Practitioner"],
   "never_say": [
     {"phrase": "agent builder", "fix": "Say 'built and run a multi-assistant AI workflow' (F-05)."},
     {"phrase": "expert", "fix": "Use the tool level the facts support; never 'expert'."}
@@ -114,7 +115,7 @@ var FACTS = {
     {"id": "C-07", "date": "2024-09-15", "wrong": "89%", "right": "90%"}
   ]
 };
-var V1 = "# Sam Whitaker (synthetic)\nsam.whitaker@example.com | (555) 010-0142\n\n## Experience\n- Sold 41 homes worth $11.2M in 2019, a career peak year.\n- Top 10 division producer in 3 years at a regional homebuilder.\n- Led the rebuild of the listing syndication feed.\n- Customer satisfaction of 89% across sales roles.\n- Expert agent builder for enterprise AI.\n- Certified Scrum Master.\n", V2 = "# Sam Whitaker (synthetic)\nsam.whitaker@example.com | (555) 010-0142\n\n## Experience\n- Sold 41 homes worth $11.2M in 2019, a career peak year.\n- Top 10 division producer in 3 years at a regional homebuilder.\n- Partnered with developers to rebuild the listing syndication feed.\n- Customer satisfaction of 90% across sales roles.\n- Built and run a multi-assistant AI workflow with a shared source-of-truth file and verification rules.\n- MBA; Project Management Professional (PMP).\n", SAMPLE = "Hi team, following up on the Alvarez file. Buyer Maria Alvarez can be reached at maria.alvarez88@example.com or (555) 555-0142. SSN on the application is 123-45-6789 and the loan number is 8841207391. Card on file for the appraisal: 4111 1111 1111 1111. Property: 1200 Sample Creek Dr, Denton TX 76210. DOB 03/14/1985. Please draft a summary of next steps for the buyers.";
+var V1 = "# Sam Whitaker (synthetic)\nsam.whitaker@example.com | (555) 010-0142\n\n## Experience\n- Sold 41 homes worth $11.2M in 2019, a career peak year.\n- Top 10 division producer in 3 years at a regional homebuilder.\n- Led the rebuild of the listing syndication feed.\n- Customer satisfaction of 89% across sales roles.\n- Expert agent builder for enterprise AI.\n- Certified Scrum Master.\n", V2 = "# Sam Whitaker (synthetic)\nsam.whitaker@example.com | (555) 010-0142\n\n## Experience\n- Sold 41 homes worth $11.2M in 2019, a career peak year.\n- Top 10 division producer in 3 years at a regional homebuilder.\n- Partnered with developers to rebuild the listing syndication feed.\n- Customer satisfaction of 90% across sales roles.\n- Built and run a multi-assistant AI workflow with a shared source-of-truth file and verification rules.\n- MBA; Certificate in Fictional Balloon Traffic Control.\n", SAMPLE = "Hi team, following up on the Alvarez file. Buyer Maria Alvarez can be reached at maria.alvarez88@example.com or (555) 555-0142. SSN on the application is 123-45-6789 and the loan number is 8841207391. Card on file for the appraisal: 4111 1111 1111 1111. Property: 1200 Sample Creek Dr, Denton TX 76210. DOB 03/14/1985. Please draft a summary of next steps for the buyers.";
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 FACTS.facts.forEach(function(f){var li=document.createElement("li");li.innerHTML="<b>"+f.id+"</b> "+esc(f.text);$("facts").appendChild(li);});
@@ -147,7 +148,7 @@ function san(){
   var keys=Object.keys(r.counts);
   $("sanChips").innerHTML=keys.length?keys.map(function(k){return "<span><b>"+r.counts[k]+"×</b> "+k.replace(/_/g," ")+"</span>";}).join(""):"<span>Nothing matched. A human still reads it for names before use.</span>";
 }
-$("sanRun").onclick=san;$("sanSample").onclick=function(){$("sanIn").value=SAMPLE;san();};
+$("sanRun").onclick=san;$("sanSample").onclick=function(){$("sanIn").value=SAMPLE;$("sanNames").value="Maria Alvarez, Alvarez";san();};
 $("sanIn").value=SAMPLE;san();
 
 function sliders(host,defs,cb){defs.forEach(function(d){var l=document.createElement("label");l.innerHTML="<span>"+d[1]+"</span><output id='"+d[0]+"Out'></output>";var i=document.createElement("input");i.type="range";i.id=d[0];i.min=d[2];i.max=d[3];i.step=d[5]||1;i.value=d[4];i.oninput=cb;$(host).appendChild(l);$(host).appendChild(i);});}

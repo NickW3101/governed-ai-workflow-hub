@@ -11,7 +11,7 @@ Facts file (JSON)::
     {
       "subject": "Sam Whitaker (synthetic)",
       "facts": [{"id": "F-01", "text": "Sold 41 homes worth $11.2M in 2019."}],
-      "credentials": ["MBA", "Project Management Professional (PMP)"],
+      "credentials": ["MBA", "Certificate in Fictional Balloon Traffic Control"],
       "never_say": [{"phrase": "agent builder", "fix": "Say 'built and run a multi-assistant system'."}],
       "corrections": [{"id": "C-07", "date": "2024-09-15", "wrong": "89%", "right": "90%"}]
     }

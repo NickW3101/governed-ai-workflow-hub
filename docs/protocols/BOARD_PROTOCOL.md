@@ -1,7 +1,7 @@
 
 # Review Board protocol
 
-> **Evidence tier: SANITIZED SUMMARY.** Rewritten for publication from the production protocol that ran November 15 to 26, 2026. Live document links, people's names, job requisitions and verdict history are removed. The executable version of these rules is `hub/board.py`.
+> **Evidence tier: SANITIZED SUMMARY.** The original workflow ran November 15 through November 26, 2026, and this repository is the later clean-room rebuild. Live document links, people's names, job requisitions and verdict history are removed. The executable version of these rules is `hub/board.py`.
 
 ## Roles
 - **Writer**: drafts the document (for example, a tailored résumé) from the governing facts file and the live posting.

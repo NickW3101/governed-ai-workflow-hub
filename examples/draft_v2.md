@@ -8,5 +8,5 @@ sam.whitaker@example.com | (555) 010-0142
 - Partnered with developers to rebuild the listing syndication feed.
 - Customer satisfaction of 90% across sales roles.
 - Built and run a multi-assistant AI workflow with a shared source-of-truth file and verification rules.
-- MBA; Project Management Professional (PMP).
+- MBA; Certificate in Fictional Balloon Traffic Control.
 

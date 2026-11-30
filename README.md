@@ -13,7 +13,7 @@ AI output fails quietly. A model writes a confident claim that was never true. T
 
 ## What I built
 
-I run a multi-assistant AI system with a shared source-of-truth file, task tracking, and verification rules. Its Review Board has run daily since mid-November 2026 with independent cross-checking and one human decision maker, with passes and fails on record. This repo packages the controls from that system so anyone can run, test and adopt them:
+I run a multi-assistant AI system with a shared source-of-truth file, task tracking, and verification rules. The original workflow ran November 15 through November 26, 2026, and this repository is the later clean-room rebuild. Passes and fails from that window are on record. The controls below are what anyone can run, test, and adopt:
 
 | Control | What it enforces | Code |
 |---|---|---|
@@ -24,6 +24,10 @@ I run a multi-assistant AI system with a shared source-of-truth file, task track
 | **Coordination rules** | Check before you remind, check before you create, close in the same turn, and report "inconclusive" instead of reminding from memory. | `hub/coordination.py` |
 | **Rendered-page QA** | Measures page fill on the reader's own PDF, against one page at 98% ±2. | `hub/pagefill.py` |
 | **Use-case scorer + ROI** | Decides which AI workflow gets piloted first, with hard caps for risk and data readiness, plus a defensible time-saved ROI model. | `hub/usecase.py` |
+
+## How this was built
+
+Nick wrote the rules, specs, and acceptance tests, and used Claude Code to implement them.
 
 ## The business result
 
@@ -117,9 +121,9 @@ EVIDENCE.md          what is production, what is rebuilt, what is withheld
 
 | Piece | Status |
 |---|---|
-| Review Board protocol | Running daily since mid-November 2026 with independent cross-checking and one human decision maker. This repo's `board.py` is a clean, portable implementation of that protocol. |
+| Review Board protocol | The original workflow ran November 15 through November 26, 2026, and this repository is the later clean-room rebuild. `board.py` is the portable implementation of that protocol. |
 | Source-of-truth gate | A production governance rule. `sot_gate.py` is a **new reference implementation (November 27, 2026)**. In production the rule ran as a written skill plus the checker's workflow, not as a standalone script. |
-| Webhook | The production helper ran daily on a host platform's credential injector. `webhook.py` is a portable rebuild of the same design. |
+| Webhook | The production helper ran November 15 through November 26, 2026, on a host platform's credential injector. `webhook.py` is a portable rebuild of the same design. |
 | Coordination rules | Followed daily by three assistants from November 22, 2026. `coordination.py` encodes them. |
 | Demos and sample data | Synthetic. The candidate "Sam Whitaker," the drafts and the task books are invented. |
 

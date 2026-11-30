@@ -40,8 +40,10 @@ RULES: list[Rule] = [
     Rule("ssn", re.compile(r"\b\d{3}-\d{2}-\d{4}\b"), "[SSN]"),
     Rule("card", re.compile(r"\b(?:\d[ -]?){12,18}\d\b"), "[CARD]", luhn_ok),
     Rule("dob", re.compile(r"\b(?:DOB|date of birth)[:\s]*\d{1,2}/\d{1,2}/\d{2,4}\b", re.IGNORECASE), "[DOB]"),
+    # Keep the label words ("loan number is"); mask only the digits.
     Rule("loan_or_account", re.compile(
-        r"\b(?:loan|account|acct)(?:\s+(?:number|no\.?|#))?(?:\s+is)?[:\s#]*\d{6,}\b", re.IGNORECASE), "[LOAN NUMBER]"),
+        r"\b(?P<keep>(?:loan|account|acct)(?:\s+(?:number|no\.?|#))?(?:\s+is)?[:\s#]*)\d{6,}\b", re.IGNORECASE),
+        "[LOAN NUMBER]"),
     Rule("phone", re.compile(r"(?:\+1[ .-]?)?\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b"), "[PHONE]"),
     Rule("street_address", re.compile(
         r"\b\d{2,6}\s+(?:[A-Z][a-z]+\s){1,3}(?:St|Street|Dr|Drive|Rd|Road|Ave|Avenue|Ln|Lane|Blvd|Ct|Court|Way|Trl|Trail|Pkwy|Cir)\b\.?"),
@@ -79,7 +81,7 @@ def sanitize(text: str, extra_terms: list[str] | None = None) -> SanitizeResult:
             if rule.check and not rule.check(m.group(0)):
                 return m.group(0)
             counts[rule.name] = counts.get(rule.name, 0) + 1
-            return rule.mask
+            return (m.groupdict().get("keep") or "") + rule.mask
         out = rule.pattern.sub(repl, out)
     return SanitizeResult(out, counts)
 

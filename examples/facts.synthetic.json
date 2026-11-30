@@ -10,7 +10,7 @@
     {"id": "F-06", "text": "Built an automated weekly territory dispatch sheet that standardized Monday branch assignments."},
     {"id": "F-07", "text": "Partnered with developers to rebuild the listing syndication feed."}
   ],
-  "credentials": ["MBA", "Project Management Professional (PMP)", "Cloud Automation Practitioner"],
+  "credentials": ["MBA", "Certificate in Fictional Balloon Traffic Control", "Cloud Automation Practitioner"],
   "never_say": [
     {"phrase": "agent builder", "fix": "Say 'built and run a multi-assistant AI workflow' (F-05)."},
     {"phrase": "expert", "fix": "Use the tool level the facts support; never 'expert'."}
