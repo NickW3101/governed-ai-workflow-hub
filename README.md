@@ -27,7 +27,7 @@ I run a multi-assistant AI system with a shared source-of-truth file, task track
 
 ## How this was built
 
-Nick wrote the rules, specs, and acceptance tests, and used Claude Code to implement them.
+I wrote the rules, specs, and acceptance tests, and directed Claude Code to implement them.
 
 ## The business result
 
@@ -41,7 +41,7 @@ Nick wrote the rules, specs, and acceptance tests, and used Claude Code to imple
 ```mermaid
 flowchart LR
     subgraph Inputs
-      P[Live posting] --> W
+      P[Source request] --> W
       F[(Governing facts file<br/>one source of truth)]
     end
     W[Writer model<br/>vendor A] -->|post v1, v2...| B[Review Board<br/>append-only log]
