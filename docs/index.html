@@ -16,7 +16,7 @@ main{max-width:1080px;margin:auto;padding:20px}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin:18px 0}
 h2{margin:0 0 4px;font-size:21px}.sub{color:var(--mut);margin:0 0 14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
-textarea{width:100%;min-height:210px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:10px}
+textarea{width:100%;min-height:210px;resize:vertical;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:10px}
 button{font:inherit;border:0;border-radius:8px;padding:8px 14px;background:var(--acc);color:#fff;cursor:pointer;margin:8px 8px 0 0}
 button.alt{background:#e8eef4;color:var(--ink)}
 .facts{font-size:13px;margin:0;padding-left:18px}.facts li{margin:2px 0}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
@@ -137,10 +137,11 @@ function run(){
   $("log").textContent = r.verdict==="PASS" ? "Frozen and released to the human. Older versions are retired." : "Release blocked: nothing reaches the human before PASS. Writer revises as a new version.";
 }
 $("run").onclick=run;
-$("loadV1").onclick=function(){$("draft").value=V1;label="v1 (inflated)";run();};
-$("loadV2").onclick=function(){$("draft").value=V2;label="v2 (revised)";run();};
+function fit(id){var t=$(id);t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";}
+$("loadV1").onclick=function(){$("draft").value=V1;label="v1 (inflated)";fit("draft");run();};
+$("loadV2").onclick=function(){$("draft").value=V2;label="v2 (revised)";fit("draft");run();};
 $("draft").oninput=function(){label="edited";};
-$("draft").value=V1;run();
+$("draft").value=V1;fit("draft");run();
 
 function san(){
   var names=$("sanNames").value.split(",").map(function(s){return s.trim();}).filter(Boolean);
@@ -149,8 +150,8 @@ function san(){
   var keys=Object.keys(r.counts);
   $("sanChips").innerHTML=keys.length?keys.map(function(k){return "<span><b>"+r.counts[k]+"×</b> "+k.replace(/_/g," ")+"</span>";}).join(""):"<span>Nothing matched. A human still reads it for names before use.</span>";
 }
-$("sanRun").onclick=san;$("sanSample").onclick=function(){$("sanIn").value=SAMPLE;$("sanNames").value="Maria Alvarez, Alvarez";san();};
-$("sanIn").value=SAMPLE;san();
+$("sanRun").onclick=san;$("sanSample").onclick=function(){$("sanIn").value=SAMPLE;fit("sanIn");$("sanNames").value="Maria Alvarez, Alvarez";san();};
+$("sanIn").value=SAMPLE;fit("sanIn");san();
 
 function sliders(host,defs,cb){defs.forEach(function(d){var l=document.createElement("label");l.innerHTML="<span>"+d[1]+"</span><output id='"+d[0]+"Out'></output>";var i=document.createElement("input");i.type="range";i.id=d[0];i.min=d[2];i.max=d[3];i.step=d[5]||1;i.value=d[4];i.oninput=cb;$(host).appendChild(l);$(host).appendChild(i);});}
 sliders("scSliders",[["impact","Business impact",1,5,4],["reach","People reached",1,5,4],["data","Data readiness",1,5,3],["effort","Implementation effort (counts against)",1,5,2],["risk","Risk if it goes wrong (counts against)",1,5,2]],score);
