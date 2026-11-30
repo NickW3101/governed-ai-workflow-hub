@@ -46,7 +46,9 @@ RULES: list[Rule] = [
         "[LOAN NUMBER]"),
     Rule("phone", re.compile(r"(?:\+1[ .-]?)?\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b"), "[PHONE]"),
     Rule("street_address", re.compile(
-        r"\b\d{2,6}\s+(?:[A-Z][a-z]+\s){1,3}(?:St|Street|Dr|Drive|Rd|Road|Ave|Avenue|Ln|Lane|Blvd|Ct|Court|Way|Trl|Trail|Pkwy|Cir)\b\.?"),
+        r"\b\d{2,6}\s+(?:[A-Z][a-z]+\s){1,3}(?:St|Street|Dr|Drive|Rd|Road|Ave|Avenue|Ln|Lane|Blvd|Ct|Court|Way|Trl|Trail|Pkwy|Cir)\b\.?"
+        # A trailing "City ST 12345" belongs to the address, so it goes too.
+        r"(?:,?\s+[A-Z][a-z]+(?:\s[A-Z][a-z]+)?,?\s+[A-Z]{2}\s+\d{5}(?:-\d{4})?\b)?"),
         "[ADDRESS]"),
 ]
 
