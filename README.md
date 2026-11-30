@@ -13,7 +13,7 @@ AI output fails quietly. A model writes a confident claim that was never true. T
 
 ## What I built
 
-I run a multi-assistant AI system with a shared source-of-truth file, task tracking, and verification rules. Its Review Board ran continuously from November 15 to 26, 2026, with independent cross-checking and one human decision maker, with passes and fails on record. This repo packages the controls from that system so anyone can run, test and adopt them:
+I run a multi-assistant AI system with a shared source-of-truth file, task tracking, and verification rules. Its Review Board has been running daily since mid-November 2026, with independent cross-checking and one human decision maker, with passes and fails on record. This repo packages the controls from that system so anyone can run, test and adopt them:
 
 | Control | What it enforces | Code |
 |---|---|---|
@@ -117,7 +117,7 @@ EVIDENCE.md          what is production, what is rebuilt, what is withheld
 
 | Piece | Status |
 |---|---|
-| Review Board protocol | Ran in production November 15 to 26, 2026, across two AI vendors and one human. This repo's `board.py` is a clean, portable implementation of that protocol. |
+| Review Board protocol | Running daily since mid-November 2026, across two AI vendors and one human. This repo's `board.py` is a clean, portable implementation of that protocol. |
 | Source-of-truth gate | A production governance rule. `sot_gate.py` is a **new reference implementation (November 27, 2026)**. In production the rule ran as a written skill plus the checker's workflow, not as a standalone script. |
 | Webhook | The production helper ran daily on a host platform's credential injector. `webhook.py` is a portable rebuild of the same design. |
 | Coordination rules | Followed daily by three assistants from November 22, 2026. `coordination.py` encodes them. |
