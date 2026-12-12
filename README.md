@@ -3,7 +3,7 @@
 
 **This hub checks AI output before release.** It checks claims against one source of truth, assigns review to a different vendor, redacts personal data, protects credentials in the webhook, and gives several assistants rules for working from the same records.
 
-[**▶ Browser demo**](https://nickw3101.github.io/governed-ai-workflow-hub/) (runs deterministically in your browser with synthetic data; it calls no live model — the production design wires the same gates between live models) · `python -m hub demo` (no install, standard library only) · 56 tests
+[**▶ Browser demo**](https://nickw3101.github.io/governed-ai-workflow-hub/) (runs deterministically in your browser with synthetic data; it calls no live model: the production design wires the same gates between live models) · `python -m hub demo` (no install, standard library only) · 62 tests
 
 > **What is real here, and what is not:** the controls, protocols, and incident history are real production work, rebuilt clean-room. Every name, draft, and dataset in the demo and examples is synthetic and labeled as such, including the demo candidate. File-by-file tiers are in [EVIDENCE.md](EVIDENCE.md).
 
@@ -19,9 +19,9 @@ I run a multi-assistant AI system with a shared source-of-truth file, task track
 
 | Control | What it enforces | Code |
 |---|---|---|
-| **Source-of-truth gate** | Every claim cites a fact in one governing file or gets the exact fix. Numbers are normalized ($11.2M = $11.2 million), wording like “led” can’t overstate someone’s role, credentials must match exactly, and dated corrections block stale figures. | `hub/sot_gate.py` |
+| **Source-of-truth gate** | Every checkable claim cites a fact in one governing file or gets the exact fix. A document with no checkable claims gets a NO CLAIMS verdict, never a pass. Numbers are normalized ($11.2M = $11.2 million), wording like “led” can’t overstate someone’s role, credentials must match exactly, and dated corrections block stale figures. | `hub/sot_gate.py` |
 | **Review Board** | One vendor writes, a *different* vendor checks (same-vendor checks are rejected). Revisions are new versions. A human sees the output only after a PASS. The audit log is append-only and can be replayed. The board verifies heartbeats by reading them again. | `hub/board.py` |
-| **PII/NPI sanitizer** | Redacts emails, SSNs, Luhn-valid cards, dates of birth, loan numbers, phones, street addresses and named people *before* text reaches a model. It never calls a no-match "clean." | `hub/sanitizer.py` |
+| **PII/NPI sanitizer** | Redacts emails, SSNs, Luhn-valid cards, dates of birth, loan numbers, phones, street addresses and caller-supplied names *before* text reaches a model. Names are only caught when supplied, so the result always flags that a human read is still needed for names. It never calls a no-match "clean." | `hub/sanitizer.py` |
 | **Credential-safe webhook** | Notifies the checker as soon as the writer posts work. The host allow-list is checked before the secret is read, redirects are refused, the secret never reaches logs, and it retries once and then falls back. | `hub/webhook.py` |
 | **Coordination rules** | Check before you remind, check before you create, close in the same turn, and report "inconclusive" instead of reminding from memory. | `hub/coordination.py` |
 | **Rendered-page QA** | Measures page fill on the reader's own PDF, against one page at 98% ±2. | `hub/pagefill.py` |
@@ -93,7 +93,7 @@ python -m hub sanitize examples/sanitizer_sample.txt --name "Maria Alvarez" --na
 python -m hub score --impact 4 --reach 4 --data 3 --effort 2 --risk 2
 python -m hub remind --who "Acme Builders" --action "send thank-you note" --books examples/shared_books.synthetic.json
 
-pip install pytest && pytest -q          # 56 tests, including JS/Python parity and a publish gate
+pip install pytest && pytest -q          # 62 tests, including JS/Python parity and a publish gate
 ```
 
 Open `docs/index.html` in any browser for the interactive demo. It needs no server.

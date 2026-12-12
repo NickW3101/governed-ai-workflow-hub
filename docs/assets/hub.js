@@ -88,7 +88,10 @@
                "Use the sourced figure or drop the number. Closest fact: \"" + (ranked[0] ? ranked[0].text : "no related fact") + "\"");
         } else {
           var pick = ranked.filter(function (f) { return holders.indexOf(f) >= 0; })[0] || holders[0];
-          cites.push(pick.id);
+          if (overlap(cw, pick.words) < 2)
+            fail("number", "'" + n.raw + "' appears in the source of truth only in an unrelated fact (" + pick.id + ").",
+                 "Use the figure in its sourced context, or drop the number.");
+          else cites.push(pick.id);
         }
       });
       c.verbs.forEach(function (v) {
@@ -104,12 +107,16 @@
       if (!out.length) {
         if (c.cred) cites.push("credentials");
         var uniq = cites.filter(function (x, i) { return cites.indexOf(x) === i; }).sort();
-        if (!uniq.length && ranked[0]) uniq = [ranked[0].id];
+        if (!uniq.length && ranked[0] && overlap(cw, ranked[0].words) >= 2) uniq = [ranked[0].id];
         if (uniq.length) out.push({ line: c.line, claim: c.text, status: "verified", rule: "ok", detail: "Supported.", fix: "", cites: uniq });
         else fail("scope", "No fact in the source of truth relates to this claim.", "Drop the line or add the fact to the source of truth first.");
       }
       findings = findings.concat(out);
     });
+    if (!findings.length)
+      return { verdict: "NO CLAIMS", findings: [{ line: 0, claim: "(entire document)", status: "fail", rule: "no_claims",
+        detail: "The document contains no checkable claims, so there is nothing to verify.",
+        fix: "Add substantive claims that the source of truth can verify.", cites: [] }] };
     return { verdict: findings.some(function (f) { return f.status === "fail"; }) ? "FAIL" : "PASS", findings: findings };
   }
 
@@ -122,8 +129,9 @@
   var RULES = [
     ["email", /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[EMAIL]"],
     ["ssn", /\b\d{3}-\d{2}-\d{4}\b/g, "[SSN]"],
+    ["ssn", /\b(?:SSN|social security(?: number)?)[:\s#]*(?:\d{3}[-\s]\d{2}[-\s]\d{4}|\d{9})\b/gi, "[SSN]"],
     ["card", /\b(?:\d[ -]?){12,18}\d\b/g, "[CARD]", luhn],
-    ["dob", /\b(?:DOB|date of birth)[:\s]*\d{1,2}\/\d{1,2}\/\d{2,4}\b/gi, "[DOB]"],
+    ["dob", /\b(?:DOB|date of birth)[:\s]*(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{4})\b/gi, "[DOB]"],
     ["loan_or_account", /\b((?:loan|account|acct)(?:\s+(?:number|no\.?|#))?(?:\s+is)?[:\s#]*)\d{6,}\b/gi, "[LOAN NUMBER]", null, true],
     ["phone", /(?:\+1[ .-]?)?\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b/g, "[PHONE]"],
     ["street_address", /\b\d{2,6}\s+(?:[A-Z][a-z]+\s){1,3}(?:St|Street|Dr|Drive|Rd|Road|Ave|Avenue|Ln|Lane|Blvd|Ct|Court|Way|Trl|Trail|Pkwy|Cir)\b\.?(?:,?\s+[A-Z][a-z]+(?:\s[A-Z][a-z]+)?,?\s+[A-Z]{2}\s+\d{5}(?:-\d{4})?\b)?/g, "[ADDRESS]"]

@@ -60,3 +60,19 @@ def test_result_serializes_to_json(book):
     data = json.loads(json.dumps(res.to_dict()))
     assert data["verdict"] == "FAIL" and len(data["findings"]) >= 6
 
+
+
+def test_empty_document_is_no_claims_not_a_pass(book):
+    res = check_document("", book)
+    assert res.verdict == "NO CLAIMS"
+    assert res.failures and res.failures[0].rule == "no_claims"
+
+
+def test_headings_only_document_is_no_claims(book):
+    res = check_document("# Sam Whitaker (synthetic)\n\n## Experience\n", book)
+    assert res.verdict == "NO CLAIMS"
+
+
+def test_single_word_overlap_does_not_verify_a_claim(book):
+    res = check_document("- Fired for embezzling homebuilder funds in 2019.\n", book)
+    assert res.verdict == "FAIL"

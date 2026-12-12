@@ -38,8 +38,9 @@ class Rule:
 RULES: list[Rule] = [
     Rule("email", re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), "[EMAIL]"),
     Rule("ssn", re.compile(r"\b\d{3}-\d{2}-\d{4}\b"), "[SSN]"),
+    Rule("ssn", re.compile(r"\b(?:SSN|social security(?: number)?)[:\s#]*(?:\d{3}[-\s]\d{2}[-\s]\d{4}|\d{9})\b", re.IGNORECASE), "[SSN]"),
     Rule("card", re.compile(r"\b(?:\d[ -]?){12,18}\d\b"), "[CARD]", luhn_ok),
-    Rule("dob", re.compile(r"\b(?:DOB|date of birth)[:\s]*\d{1,2}/\d{1,2}/\d{2,4}\b", re.IGNORECASE), "[DOB]"),
+    Rule("dob", re.compile(r"\b(?:DOB|date of birth)[:\s]*(?:\d{1,2}/\d{1,2}/\d{2,4}|\d{4}-\d{2}-\d{2}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{4})\b", re.IGNORECASE), "[DOB]"),
     # Keep the label words ("loan number is"); mask only the digits.
     Rule("loan_or_account", re.compile(
         r"\b(?P<keep>(?:loan|account|acct)(?:\s+(?:number|no\.?|#))?(?:\s+is)?[:\s#]*)\d{6,}\b", re.IGNORECASE),
@@ -64,8 +65,10 @@ class SanitizeResult:
 
     @property
     def needs_human_read(self) -> bool:
-        """True when nothing matched: names may still be present. Never assume clean."""
-        return self.total == 0
+        """True unless caller-supplied names were actually redacted. Free-text
+        names are never auto-detected, so any other match (an email, a card)
+        does not make the text name-safe. Never assume clean."""
+        return "name" not in self.counts
 
 
 def sanitize(text: str, extra_terms: list[str] | None = None) -> SanitizeResult:

@@ -9,5 +9,5 @@
 
 **Rule it produced.** One governing document, named by path in the board protocol itself. Every verdict cites the fact it relied on, so a checker reading the wrong book shows up as citations that don't resolve. Conflicts resolve to the governing document in the same session.
 
-**Follow-through.** The ruling was reaffirmed on November 25, 2026, and a sweep the next day corrected stale figures inside the governing document itself. That last step matters: the source of truth is also checked.
+**Follow-through.** The ruling was reaffirmed on November 29, 2026, and a sweep the next day corrected stale figures inside the governing document itself. That last step matters: the source of truth is also checked.
 

@@ -44,6 +44,7 @@ def _demo() -> int:
         r2 = b.check("E-001", checker)
         print(r2.render())
         print("== heartbeat verified by re-read:", b.heartbeat(checker))
+        b.release("E-001")
         print("== released to human, version", b.entries["E-001"].current.number)
         print("== audit log events:", ", ".join(e["type"] for e in b.events()))
     return 0
