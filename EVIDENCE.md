@@ -17,7 +17,7 @@ Every file here is one of four tiers. If something is rebuilt or synthetic, it s
 | docs/protocols/INCIDENT_DUAL_SOURCE_OF_TRUTH.md | PRODUCTION RULE | Nov 18, 2026 incident and the rule it produced |
 | docs/protocols/COORDINATION_PROTOCOL.md | PRODUCTION RULE | Three-assistant coordination rules, from Nov 22, 2026 |
 | docs/protocols/WEBHOOK_DESIGN.md | PRODUCTION RULE | Design rules of the 42-line production helper |
-| docs/case-studies/RENDERED_PAGE_QA.md | PRODUCTION RULE (reconstructed write-up) | Folded in from the document-compiler work |
+| docs/case-studies/RENDERED_PAGE_QA.md | PRODUCTION RULE (reconstructed write-up) | Write-up reconstructed from the November 2026 document-compiler project record |
 | hub/*.py | REBUILT | Clean, portable implementations of the rules above, standard library only |
 | docs/index.html, docs/assets/hub.js | REBUILT | Browser demo. The engine is tested for parity with `hub/` |
 | examples/* | SYNTHETIC | Invented candidate, drafts, tasks and sanitizer sample |

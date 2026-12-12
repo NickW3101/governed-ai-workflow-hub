@@ -1,7 +1,7 @@
 
 # Case study: verify in the renderer the reader uses
 
-> **Evidence tier: RECONSTRUCTED** from the project record of the document-compiler work (November 2026), folded into this hub as `hub/pagefill.py`. The original compiler's bullet library is not published because it is live application material.
+> **Evidence tier: RECONSTRUCTED** from the project record of the document-compiler work (November 2026), folded into this hub as `hub/pagefill.py`. The original compiler's content library is withheld: it is material from a live application.
 
 | What happened | Why it happened | Rule it produced |
 |---|---|---|

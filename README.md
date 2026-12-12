@@ -1,42 +1,47 @@
-
 # Governed AI Workflow Hub
 
-**This hub checks AI output before release.** It checks claims against one source of truth, assigns review to a different vendor, redacts personal data, protects credentials in the webhook, and gives several assistants rules for working from the same records.
+**This hub checks AI output before release.** It checks claims against one source of truth, assigns review to a different vendor, redacts personal data, protects credentials in the webhook, and gives three assistants rules for working from the same records.
 
-[**▶ Browser demo**](https://nickw3101.github.io/governed-ai-workflow-hub/) (runs deterministically in your browser with synthetic data; it calls no live model: the production design wires the same gates between live models) · `python -m hub demo` (no install, standard library only) · 62 tests
+[**Browser demo**](https://nickw3101.github.io/governed-ai-workflow-hub/) (runs in your browser with synthetic data; it calls no live model) · `python -m hub demo` (no install, standard library only) · 62 tests
 
-> **What is real here, and what is not:** the controls, protocols, and incident history are real production work, rebuilt clean-room. Every name, draft, and dataset in the demo and examples is synthetic and labeled as such, including the demo candidate. File-by-file tiers are in [EVIDENCE.md](EVIDENCE.md).
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg) ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg) ![Tests: 62 passing](https://img.shields.io/badge/Tests-62%20passing-brightgreen.svg) [![Browser demo](https://img.shields.io/badge/Browser%20demo-live-orange.svg)](https://nickw3101.github.io/governed-ai-workflow-hub/)
+
+> **What is real here, and what is not:** the controls, protocols, and incident history come from my personal multi-assistant workflow (Nov 2026), rebuilt clean-room. The production design wires the same gates between live models; this repo's code compares vendor labels and calls no model. Every name, draft, and dataset in the demo and examples is synthetic and labeled as such, including the demo candidate, Sam Whitaker. File-by-file tiers are in [EVIDENCE.md](EVIDENCE.md).
+
+**Contents:** [The problem](#the-problem) · [What I built](#what-i-built) · [The business result](#the-business-result) · [How these controls apply across a company](#how-these-controls-apply-across-a-company) · [Architecture](#architecture) · [Quick start](#quick-start) · [Repository layout](#repository-layout)
 
 ---
 
 ## The problem
 
-A page that measured 95% full came out 77 to 81% full in the reader’s renderer. A model wrote a false claim with confidence. Two assistants checked different documents that each claimed to be the source of truth. A credential landed in a log. All four problems were caught in a live multi-assistant workflow. The rules that came out of those incidents now run as code in this repo.
+A model wrote a false claim with confidence. Two assistants checked different documents that each claimed to be the source of truth. A credential landed in a log. A page that measured 95% full came out 77 to 81% full in the reader's renderer. All four problems were caught in a live multi-assistant workflow. The rules that came out of those incidents now run as code in this repo. In a company, the same failures reach customers, regulators, and leaders; the section [How these controls apply across a company](#how-these-controls-apply-across-a-company) shows how each control translates.
 
 ## What I built
 
-I run a multi-assistant AI system with a shared source-of-truth file, task tracking, and verification rules. The original workflow ran November 15 through November 26, 2026, and this repository is the later clean-room rebuild. The record includes passes and failures from that period. Anyone can run, test, and use these controls.
+I run a multi-assistant AI system with a shared source-of-truth file, task tracking, and verification rules. The record includes passes and failures. Anyone can run, test, and use these controls. (Provenance for every piece is in [Production history and rebuild](#production-history-and-rebuild) and [EVIDENCE.md](EVIDENCE.md).)
 
 | Control | What it enforces | Code |
 |---|---|---|
-| **Source-of-truth gate** | Every checkable claim cites a fact in one governing file or gets the exact fix. A document with no checkable claims gets a NO CLAIMS verdict, never a pass. Numbers are normalized ($11.2M = $11.2 million), wording like “led” can’t overstate someone’s role, credentials must match exactly, and dated corrections block stale figures. | `hub/sot_gate.py` |
+| **Source-of-truth gate** | Every checkable claim cites a fact in one governing file or gets the exact fix. A document with no checkable claims gets a NO CLAIMS verdict, never a pass. Numbers are normalized ($11.2M = $11.2 million), wording like "led" can't overstate someone's role, credentials must match exactly, and dated corrections block stale figures. | `hub/sot_gate.py` |
 | **Review Board** | One vendor writes, a *different* vendor checks (same-vendor checks are rejected). Revisions are new versions. A human sees the output only after a PASS. The audit log is append-only and can be replayed. The board verifies heartbeats by reading them again. | `hub/board.py` |
-| **PII/NPI sanitizer** | Redacts emails, SSNs, Luhn-valid cards, dates of birth, loan numbers, phones, street addresses and caller-supplied names *before* text reaches a model. Names are only caught when supplied, so the result always flags that a human read is still needed for names. It never calls a no-match "clean." | `hub/sanitizer.py` |
-| **Credential-safe webhook** | Notifies the checker as soon as the writer posts work. The host allow-list is checked before the secret is read, redirects are refused, the secret never reaches logs, and it retries once and then falls back. | `hub/webhook.py` |
+| **PII/NPI sanitizer** | Redacts emails, SSNs, Luhn-valid cards, dates of birth, loan numbers, phones, street addresses and caller-supplied names, the nonpublic personal information (NPI) a mortgage file carries, *before* text reaches a model. Names are only caught when supplied, so the result always flags that a human read is still needed for names. It never calls a no-match "clean." | `hub/sanitizer.py` |
+| **Credential-safe webhook** | A standalone notifier: pings the checker when the writer posts work (it is not wired into the board in this repo). The host allow-list is checked before the secret is read, redirects are refused, the secret never reaches logs, and it retries once and then falls back. | `hub/webhook.py` |
 | **Coordination rules** | Check before you remind, check before you create, close in the same turn, and report "inconclusive" instead of reminding from memory. | `hub/coordination.py` |
 | **Rendered-page QA** | Measures page fill on the reader's own PDF, against one page at 98% ±2. | `hub/pagefill.py` |
 | **Use-case scorer + ROI** | Decides which AI workflow gets piloted first, with hard caps for risk and data readiness. It estimates ROI from time saved and states the assumptions. | `hub/usecase.py` |
 
-## How this was built
+## How I build
 
-I wrote the rules, specs, and acceptance tests, and directed Claude Code to implement them.
+- I wrote the rules, specs, and acceptance tests first, and directed Claude Code to implement them.
+- A JS/Python parity gate runs the browser demo's engine and this package against the same fixtures, so the demo cannot drift from the code.
+- I review every change against the source of truth before it ships; the suite (62 tests) includes a publish gate.
 
 ## The business result
 
 - **The checker catches wrong claims before release.** It lists fixes by line. The writer revises, and only a version that passes reaches the human. The production record includes both passes and failures.
-- **One facts file for both assistants.** The checker and writer once used different source files ([incident write-up](docs/protocols/INCIDENT_DUAL_SOURCE_OF_TRUTH.md)). Now every verdict cites the fact it checked, so a reference to the wrong file shows up immediately.
-- **Fewer repeat reminders.** Assistants close items they’ve handled so the same question doesn’t go back to the human.
-- **Which workflow goes first?** The scorer and ROI model give each pilot decision a number and state the assumptions.
+- **One facts file for every assistant.** The checker and writer once used different source files ([incident write-up](docs/protocols/INCIDENT_DUAL_SOURCE_OF_TRUTH.md)). Now every verdict cites the fact it checked, so a reference to the wrong file shows up immediately.
+- **Fewer repeat reminders.** Assistants close items they've handled so the same question doesn't go back to the human.
+- **The scorer decides which workflow goes first.** The scorer and ROI model give each pilot decision a number and state the assumptions.
 
 ## How these controls apply across a company
 
@@ -82,7 +87,7 @@ Board state machine
 
 ## Quick start
 
-No installs. Python 3.9+.
+No installs for the CLI or the demo. Python 3.9+ (pytest only, for the test suite).
 
 ```bash
 git clone https://github.com/NickW3101/governed-ai-workflow-hub && cd governed-ai-workflow-hub
@@ -142,4 +147,11 @@ EVIDENCE.md          what is production, what is rebuilt, what is withheld
 | Demos and sample data | Synthetic. The candidate "Sam Whitaker," the drafts and the task books are invented. |
 
 See the status of each file in [EVIDENCE.md](EVIDENCE.md).
+
+## License
+
+MIT (see [LICENSE](LICENSE)).
+
+---
+Part of Nick Windham's portfolio: [github.com/NickW3101](https://github.com/NickW3101)
 
