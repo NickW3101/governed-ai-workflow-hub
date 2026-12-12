@@ -43,7 +43,7 @@ footer{max-width:1080px;margin:auto;padding:10px 20px 40px;color:var(--mut);font
 <h1>Governed AI Workflow Hub</h1>
 <p><b>Sam Whitaker (synthetic)</b> is the invented candidate in this demo. None of the employers, numbers, or credentials below are the author's.</p>
 <p>AI output fails quietly: confident claims nobody verified, two assistants working from two "sources of truth," a credential in a log. This page runs the controls that stop that, entirely in your browser. The checks run as deterministic code, not as a live AI agent: no model is called and nothing is sent anywhere.</p>
-<a class="tag" href="#board">Writer/checker review board</a><a class="tag" href="#facts">Source-of-truth gate</a><a class="tag" href="#sanitizer">PII sanitizer</a><a class="tag" href="#scorer">Use-case scorer + ROI</a><a class="tag" href="https://github.com/NickW3101/governed-ai-workflow-hub">View source on GitHub</a>
+<a class="tag" href="#board">Writer/checker review board</a><a class="tag" href="#facts">Source-of-truth facts file</a><a class="tag" href="#sanitizer">PII sanitizer</a><a class="tag" href="#scorer">Use-case scorer + ROI</a><a class="tag" href="https://github.com/NickW3101/governed-ai-workflow-hub">View source on GitHub</a>
 </div></header>
 <main>
 
@@ -86,7 +86,8 @@ footer{max-width:1080px;margin:auto;padding:10px 20px 40px;color:var(--mut);font
 <p class="sub">Weighted score: impact 30%, reach 20%, data readiness 20%, effort 15% and risk 15% (effort and risk count against). Two hard caps: maximum risk means governance first, and unready data means fix the data first.</p>
 <div class="grid">
  <div id="scSliders"></div>
- <div><div class="big" id="scScore"></div><div class="verdict" id="scVerdict"></div><div id="scWhy" class="sub"></div></div>
+ <div><div class="big" id="scScore"></div><div class="verdict" id="scVerdict" aria-live="polite"></div><div id="scWhy" class="sub"></div>
+ <p class="note">How to read the verdict: 70 and up is "Pilot now," 45 to 69 is "Queue for next wave," and under 45 is "Park it." Two caps override the score: risk at the maximum (5 of 5) means "Governance first," and data readiness of 2 or less means "Fix the data first."</p></div>
 </div>
 </section>
 
@@ -117,7 +118,7 @@ var FACTS = {
     {"id": "F-06", "text": "Built an automated weekly territory dispatch sheet that standardized Monday branch assignments."},
     {"id": "F-07", "text": "Partnered with developers to rebuild the listing syndication feed."}
   ],
-  "credentials": ["MBA", "Certificate in Fictional Balloon Traffic Control", "Cloud Automation Practitioner"],
+  "credentials": ["MBA", "Certificate in Workflow Automation", "Cloud Automation Practitioner"],
   "never_say": [
     {"phrase": "agent builder", "fix": "Say 'built and run a multi-assistant AI workflow' (F-05)."},
     {"phrase": "expert", "fix": "Use the tool level the facts support; never 'expert'."}
@@ -126,7 +127,7 @@ var FACTS = {
     {"id": "C-07", "date": "2024-09-15", "wrong": "89%", "right": "90%"}
   ]
 };
-var V1 = "# Sam Whitaker (synthetic)\nsam.whitaker@example.com | (555) 010-0142\n\n## Experience\n- Sold 41 homes worth $11.2M in 2019, a career peak year.\n- Top 10 division producer in 3 years at a regional homebuilder.\n- Led the rebuild of the listing syndication feed.\n- Customer satisfaction of 89% across sales roles.\n- Expert agent builder for enterprise AI.\n- Certified Scrum Master.\n", V2 = "# Sam Whitaker (synthetic)\nsam.whitaker@example.com | (555) 010-0142\n\n## Experience\n- Sold 41 homes worth $11.2M in 2019, a career peak year.\n- Top 10 division producer in 3 years at a regional homebuilder.\n- Partnered with developers to rebuild the listing syndication feed.\n- Customer satisfaction of 90% across sales roles.\n- Built and run a multi-assistant AI workflow with a shared source-of-truth file and verification rules.\n- MBA; Certificate in Fictional Balloon Traffic Control.\n", SAMPLE = "Hi team, following up on the Alvarez file. Buyer Maria Alvarez can be reached at maria.alvarez88@example.com or (555) 555-0142. SSN on the application is 123-45-6789 and the loan number is 8841207391. Card on file for the appraisal: 4111 1111 1111 1111. Property: 1200 Sample Creek Dr, Denton TX 76210. DOB 03/14/1985. Please draft a summary of next steps for the buyers.";
+var V1 = "# Sam Whitaker (synthetic)\nsam.whitaker@example.com | (555) 010-0142\n\n## Experience\n- Sold 41 homes worth $11.2M in 2019, a career peak year.\n- Top 10 division producer in 3 years at a regional homebuilder.\n- Led the rebuild of the listing syndication feed.\n- Customer satisfaction of 89% across sales roles.\n- Expert agent builder for enterprise AI.\n- Certified Scrum Master.\n", V2 = "# Sam Whitaker (synthetic)\nsam.whitaker@example.com | (555) 010-0142\n\n## Experience\n- Sold 41 homes worth $11.2M in 2019, a career peak year.\n- Top 10 division producer in 3 years at a regional homebuilder.\n- Partnered with developers to rebuild the listing syndication feed.\n- Customer satisfaction of 90% across sales roles.\n- Built and run a multi-assistant AI workflow with a shared source-of-truth file and verification rules.\n- MBA; Certificate in Workflow Automation.\n", SAMPLE = "Hi team, following up on the Alvarez file. Buyer Maria Alvarez can be reached at maria.alvarez88@example.com or (555) 555-0142. SSN on the application is 123-45-6789 and the loan number is 8841207391. Card on file for the appraisal: 4111 1111 1111 1111. Property: 1200 Sample Creek Dr, Denton TX 76210. DOB 03/14/1985. Please draft a summary of next steps for the buyers.";
 function $(id){return document.getElementById(id);}
 function placeResults(){
   var wrap=$("resultsWrap");if(!wrap)return;
