@@ -26,3 +26,13 @@ def test_clean_text_still_flags_human_read():
     res = sanitize("Please summarize next steps for the buyers.")
     assert res.total == 0 and res.needs_human_read
 
+
+
+def test_other_pii_match_still_flags_human_read_for_names():
+    res = sanitize("Email the borrower at jsmith@example.com about the file.")
+    assert res.counts.get("email") == 1 and res.needs_human_read
+
+
+def test_labeled_unhyphenated_ssn_and_iso_dob_are_redacted():
+    res = sanitize("SSN: 123456789, DOB: 1985-03-14")
+    assert "[SSN]" in res.text and "[DOB]" in res.text

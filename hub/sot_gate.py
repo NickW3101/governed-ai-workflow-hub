@@ -115,6 +115,10 @@ def check_document(document: str, book: FactBook) -> GateResult:
     findings: list[Finding] = []
     for claim in extract_claims(document):
         findings.extend(_check_claim(claim, book))
+    if not findings:
+        return GateResult("NO CLAIMS", [Finding(0, "(entire document)", "fail", "no_claims",
+                                                "The document contains no checkable claims, so there is nothing to verify.",
+                                                "Add substantive claims that the source of truth can verify.")])
     verdict = "FAIL" if any(f.status == "fail" for f in findings) else "PASS"
     return GateResult(verdict, findings)
 
@@ -156,7 +160,12 @@ def _check_claim(claim: Claim, book: FactBook) -> list[Finding]:
                                f"Use the sourced figure or drop the number. Closest fact: \"{near}\""))
         else:
             pick = next((f for f in ranked if f in holders), holders[0])
-            cites.append(pick.id)
+            if len(content_words(claim.text) & pick.words) < 2:
+                out.append(Finding(claim.line_no, claim.text, "fail", "number",
+                                   f"'{n.raw}' appears in the source of truth only in an unrelated fact ({pick.id}).",
+                                   "Use the figure in its sourced context, or drop the number."))
+            else:
+                cites.append(pick.id)
 
     # Scope verbs: "led", "built", ... need a fact that uses the same verb about the same thing.
     for verb in claim.verbs:
@@ -179,7 +188,9 @@ def _check_claim(claim: Claim, book: FactBook) -> list[Finding]:
     if not out:
         if claim.has_credential:
             cites.append("credentials")
-        cites = sorted(set(cites)) or ([ranked[0].id] if ranked else [])
+        if not cites and ranked and len(content_words(claim.text) & ranked[0].words) >= 2:
+            cites = [ranked[0].id]
+        cites = sorted(set(cites))
         if cites:
             out.append(Finding(claim.line_no, claim.text, "verified", "ok", "Supported.", cites=cites))
         else:

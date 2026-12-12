@@ -37,8 +37,12 @@ class Decision:
 
 
 def _match(who: str, action: str, text: str) -> bool:
+    """Match only when every word of the person AND every word of the action
+    appears in the text. A single shared word ("send", "Acme") is not a match:
+    it closed reminders nobody had handled."""
     t = _norm(text)
-    return bool(_norm(who) & t) and bool(_norm(action) & t)
+    w, a = _norm(who), _norm(action)
+    return bool(w) and bool(a) and w <= t and a <= t
 
 
 def decide(who: str, action: str, *, tasks: list[dict] | None, calendar: list[dict] | None,

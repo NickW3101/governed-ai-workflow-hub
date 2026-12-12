@@ -44,3 +44,10 @@ def test_title_format_is_enforced():
     with pytest.raises(ValueError):
         find_duplicate("random title", BOOKS["tasks"])
 
+
+
+def test_partial_word_overlap_does_not_close_a_real_reminder():
+    # Regression (audit Dec 11, 2026): one shared word ("send", "Acme") used to
+    # close reminders nobody had handled.
+    assert d("Acme Builders", "send invoice").action != "close"
+    assert d("Acme Roofing", "send thank-you note").action != "close"
