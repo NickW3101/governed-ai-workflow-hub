@@ -3,7 +3,7 @@
 
 **This hub checks AI output before release.** It checks claims against one source of truth, assigns review to a different vendor, redacts personal data, protects credentials in the webhook, and gives several assistants rules for working from the same records.
 
-[**▶ Live demo**](https://nickw3101.github.io/governed-ai-workflow-hub/) (runs in your browser, synthetic data) · `python -m hub demo` (no install, standard library only) · 56 tests
+[**▶ Browser demo**](https://nickw3101.github.io/governed-ai-workflow-hub/) (runs deterministically in your browser with synthetic data; it calls no live model — the production design wires the same gates between live models) · `python -m hub demo` (no install, standard library only) · 56 tests
 
 > **What is real here, and what is not:** the controls, protocols, and incident history are real production work, rebuilt clean-room. Every name, draft, and dataset in the demo and examples is synthetic and labeled as such, including the demo candidate. File-by-file tiers are in [EVIDENCE.md](EVIDENCE.md).
 
