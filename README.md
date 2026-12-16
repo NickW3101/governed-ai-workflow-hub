@@ -1,14 +1,14 @@
 # Governed AI Workflow Hub
 
-**This hub checks AI output before release.** It checks claims against one source of truth, assigns review to a different vendor, redacts personal data, protects credentials in the webhook, and gives three assistants rules for working from the same records.
+**A reference implementation of four governance controls for AI-assisted document workflows. It makes no model calls; it enforces the rules around them.** It checks claims against one source of truth, compares vendor labels for independent review, redacts personal data before text reaches a model, and gives assistants shared rules for working from the same records.
 
 [**Browser demo**](https://nickw3101.github.io/governed-ai-workflow-hub/) (runs in your browser with synthetic data; it calls no live model) · `python -m hub demo` (no install, standard library only) · 62 tests
 
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg) ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg) ![Tests: 62 passing](https://img.shields.io/badge/Tests-62%20passing-brightgreen.svg) [![Browser demo](https://img.shields.io/badge/Browser%20demo-live-orange.svg)](https://nickw3101.github.io/governed-ai-workflow-hub/)
+[![Tests](https://github.com/NickW3101/governed-ai-workflow-hub/actions/workflows/tests.yml/badge.svg)](https://github.com/NickW3101/governed-ai-workflow-hub/actions/workflows/tests.yml)
 
-> **What is real here, and what is not:** the controls, protocols, and incident history come from my personal multi-assistant workflow (Nov 2026), rebuilt clean-room. The production design wires the same gates between live models; this repo's code compares vendor labels and calls no model. Every name, draft, and dataset in the demo and examples is synthetic and labeled as such, including the demo candidate, Sam Whitaker. File-by-file tiers are in [EVIDENCE.md](EVIDENCE.md).
+> **What is real here, and what is not:** the controls, protocols, and incident history come from my personal multi-assistant workflow (Nov 2026), rebuilt clean-room. The original personal workflow wired the same gates between live models; this repo's code compares vendor labels and calls no model. That workflow ran November 15-26, 2026: single user, 12 days of live use, no external users. Every name, draft, and dataset in the demo and examples is synthetic and labeled as such, including the demo candidate, Sam Whitaker. File-by-file tiers are in [EVIDENCE.md](EVIDENCE.md).
 
-**Contents:** [The problem](#the-problem) · [What I built](#what-i-built) · [The business result](#the-business-result) · [How these controls apply across a company](#how-these-controls-apply-across-a-company) · [Architecture](#architecture) · [Quick start](#quick-start) · [Repository layout](#repository-layout)
+**Contents:** [The problem](#the-problem) · [What I built](#what-i-built) · [What each control does](#what-each-control-does) · [How these controls apply across a company](#how-these-controls-apply-across-a-company) · [Architecture](#architecture) · [Quick start](#quick-start) · [Repository layout](#repository-layout)
 
 ---
 
@@ -18,7 +18,7 @@ A model wrote a false claim with confidence. Two assistants checked different do
 
 ## What I built
 
-I run a multi-assistant AI system with a shared source-of-truth file, task tracking, and verification rules. The record includes passes and failures. Anyone can run, test, and use these controls. (Provenance for every piece is in [Production history and rebuild](#production-history-and-rebuild) and [EVIDENCE.md](EVIDENCE.md).)
+I use several AI assistants in my own workflow, and wrote rules and a reference implementation to keep them consistent. The record includes passes and failures. Anyone can run, test, and use these controls. (Provenance for every piece is in [Personal workflow history and rebuild](#personal-workflow-history-and-rebuild) and [EVIDENCE.md](EVIDENCE.md).)
 
 | Control | What it enforces | Code |
 |---|---|---|
@@ -36,9 +36,9 @@ I run a multi-assistant AI system with a shared source-of-truth file, task track
 - A JS/Python parity gate runs the browser demo's engine and this package against the same fixtures, so the demo cannot drift from the code.
 - I review every change against the source of truth before it ships; the suite (62 tests) includes a publish gate.
 
-## The business result
+## What each control does
 
-- **The checker catches wrong claims before release.** It lists fixes by line. The writer revises, and only a version that passes reaches the human. The production record includes both passes and failures.
+- **The checker catches wrong claims before release.** It lists fixes by line. The writer revises, and only a version that passes reaches the human. The record from that personal workflow (single user, 12 days of live use, November 15-26, 2026) includes both passes and failures.
 - **One facts file for every assistant.** The checker and writer once used different source files ([incident write-up](docs/protocols/INCIDENT_DUAL_SOURCE_OF_TRUTH.md)). Now every verdict cites the fact it checked, so a reference to the wrong file shows up immediately.
 - **Fewer repeat reminders.** Assistants close items they've handled so the same question doesn't go back to the human.
 - **The scorer decides which workflow goes first.** The scorer and ROI model give each pilot decision a number and state the assumptions.
@@ -59,23 +59,17 @@ I rebuilt my working system in a clean room. A company needs the same controls w
 
 ```mermaid
 flowchart LR
-    subgraph Inputs
-      P[Source request] --> W
-      F[(Governing facts file<br/>one source of truth)]
-    end
-    W[Writer model<br/>vendor A] -->|post v1, v2...| B[Review Board<br/>append-only log]
-    B -->|webhook ping<br/>allow-listed, no redirects| C[Checker model<br/>vendor B]
-    S[PII sanitizer] -.->|redact before any model call| W
-    S -.-> C
-    C -->|run gate| G{Source-of-truth gate}
-    F --> G
-    G -->|FAIL + exact fixes| B
-    G -->|PASS: cite every fact| Q[Rendered-page QA<br/>98% ±2 on reader's PDF]
-    Q --> R[Frozen version<br/>released to human]
-    R --> H((Human decides:<br/>Submit / Send / Spend))
-    T[(Shared tasks + calendar)] <-->|check before remind/create| W
-    T <--> C
+    F[(Governing facts file<br/>one source of truth)] --> G[Source-of-truth gate]
+    D[Draft document] --> S[PII/NPI sanitizer]
+    S -->|redacted text| G
+    G -->|FAIL: exact fixes by line| D
+    G -->|PASS: every claim cited| O[Checked document]
+    B[Review Board<br/>compares vendor labels<br/>append-only log] -.-> G
+    C[Coordination rules] -.-> B
+    U[Use-case scorer + ROI] -.-> O
 ```
+
+Solid lines: data flow in this repo's code. Dashed lines: supporting controls in the same package. No live models are called anywhere in this repo; the board compares vendor labels only.
 
 ```text
 Board state machine
@@ -133,16 +127,16 @@ hub/                 Python package (standard library only)
 docs/                GitHub Pages site (index.html + assets/hub.js), protocols, case study
 examples/            synthetic facts, drafts, shared task books, sanitizer sample
 tests/               pytest suite (unit, CLI, local-server webhook, JS parity, publish gate)
-EVIDENCE.md          what is production, what is rebuilt, what is withheld
+EVIDENCE.md          what ran live, what is rebuilt, what is withheld
 ```
 
-## Production history and rebuild
+## Personal workflow history and rebuild
 
 | Piece | Status |
 |---|---|
 | Review Board protocol | The original workflow ran November 15 through November 26, 2026, and this repository is the later clean-room rebuild. `board.py` is the portable implementation of that protocol. |
-| Source-of-truth gate | A production governance rule. `sot_gate.py` is a **new reference implementation (November 27, 2026)**. In production the rule ran as a written skill plus the checker's workflow, not as a standalone script. |
-| Webhook | The production helper ran November 15 through November 26, 2026, on a host platform's credential injector. `webhook.py` is a portable rebuild of the same design. |
+| Source-of-truth gate | A personal-workflow governance rule. `sot_gate.py` is a **new reference implementation (November 27, 2026)**. In the personal workflow the rule ran as a written skill plus the checker's workflow, not as a standalone script. |
+| Webhook | The personal-workflow helper ran November 15 through November 26, 2026, on a host platform's credential injector. `webhook.py` is a portable rebuild of the same design. |
 | Coordination rules | Followed daily by three assistants from November 22, 2026. `coordination.py` encodes them. |
 | Demos and sample data | Synthetic. The candidate "Sam Whitaker," the drafts and the task books are invented. |
 
